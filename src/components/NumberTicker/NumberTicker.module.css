@@ -1,0 +1,44 @@
+.numberTicker {
+  display: flex;
+  align-items: center;
+  line-height: 1;
+  height: 1lh;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 10%,
+    black 90%,
+    transparent 100%
+  );
+}
+
+.numberWrapper {
+  overflow: hidden;
+  height: 100%;
+}
+
+.numberColumn {
+  display: flex;
+  flex-direction: column;
+  transition: translate 2s
+    linear(
+      0,
+      0.341 7.8%,
+      0.609 16.1%,
+      0.807 25%,
+      0.882 29.8%,
+      0.941 34.8%,
+      1.007 44%,
+      1.035 54.6%,
+      1.035 63.2%,
+      1.006 86.3%,
+      1
+    );
+}
+
+.numberColumn span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1lh;
+}

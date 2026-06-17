@@ -1,0 +1,128 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  font-family: "Google Sans", system-ui, -apple-system, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color-scheme: light dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --background: hsl(0 0% 98%);
+  --foreground: hsl(0 0% 0%);
+  --foreground-secondary: hsl(0 0% 30%);
+  --accent-1: hsl(0 0% 100%);
+  --accent-2: hsl(0 0% 96%);
+  --accent-3: hsl(0 0% 92%);
+  --accent-4: hsl(0 0% 88%);
+  --border: hsl(0 0% 0% / 0.1);
+  --purple: #7f00ff;
+  --pink: #ff1493;
+
+  /* Shared max content width for the header and lab columns. In rem so it
+     scales with the user's root font size, like the rest of the type. */
+  --content-width: min(47.5rem, 90vw);
+
+  &.dark {
+    --background: hsl(0 0% 0%);
+    --foreground: hsl(0 0% 100%);
+    --foreground-secondary: hsl(0 0% 83%);
+    --accent-1: hsl(0 0% 4%);
+    --accent-2: hsl(0 0% 8%);
+    --accent-3: hsl(0 0% 12%);
+    --accent-4: hsl(0 0% 16%);
+    --border: hsl(0 0% 100% / 0.2);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: hsl(0 0% 0%);
+    --foreground: hsl(0 0% 100%);
+    --foreground-secondary: hsl(0 0% 83%);
+    --accent-1: hsl(0 0% 4%);
+    --accent-2: hsl(0 0% 8%);
+    --accent-3: hsl(0 0% 12%);
+    --accent-4: hsl(0 0% 16%);
+    --border: hsl(0 0% 100% / 0.2);
+  }
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground-secondary);
+  display: grid;
+  /* Centre horizontally, but start at the top instead of centring vertically. */
+  place-content: start center;
+  min-height: 100dvh;
+  /* This is an interactive canvas, not a content site — stop drags/clicks
+     from selecting text or flashing the tap highlight. Re-enabled below for
+     anything genuinely meant to be selected. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea,
+[data-selectable] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Smooth, eased morphs for the View Transitions tile -> detail expand. */
+::view-transition-group(*) {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Keep the morphing card above every other snapshot during the transition. */
+::view-transition-group(lab-expand) {
+  z-index: 10;
+}
+
+/* The shared heading morphs as its own group, above the card panel. Same
+   text in both states, so the default cross-fade just resizes/recolours it. */
+::view-transition-group(lab-title) {
+  z-index: 11;
+}
+
+/* The tile and the detail have different content/layout, so the default
+   cross-fade ghosts (you see the button twice). Instead, hide the old
+   snapshot and fade the new one in while the box morphs — a clean scale. */
+::view-transition-old(lab-expand) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(lab-expand) {
+  animation: vt-content-in 0.42s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes vt-content-in {
+  from {
+    opacity: 0;
+  }
+}
+
+input,
+textarea,
+button {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  background-color: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  -ms-appearance: none;
+}

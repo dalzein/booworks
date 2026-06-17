@@ -1,0 +1,11 @@
+.field {
+  display: block;
+  width: 100%;
+  height: 150px;
+  /* SVG so the dots are vectors — crisp at any radius, never upscaled blur. */
+  overflow: visible;
+}
+
+.dot {
+  fill: var(--purple);
+}

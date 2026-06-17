@@ -1,0 +1,145 @@
+.lab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: var(--content-width);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  width: 100%;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.1rem;
+  border-radius: 0.85rem;
+  background: var(--accent-1);
+  border: 1px solid var(--border);
+}
+
+.cellHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cellLabel {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--foreground-secondary);
+  font-feature-settings: "tnum";
+}
+
+.expand {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--foreground-secondary);
+  opacity: 0.5;
+  transition: opacity 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.cell:hover .expand {
+  opacity: 1;
+}
+
+.expand:hover {
+  background: var(--accent-3);
+  color: var(--foreground);
+}
+
+.cellBody {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 130px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: hsl(0 0% 0% / 0.5);
+  backdrop-filter: blur(6px);
+  animation: backdropIn 0.3s ease;
+}
+
+.detail {
+  position: relative;
+  z-index: 1;
+  width: min(440px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  background: var(--accent-1);
+  border: 1px solid var(--border);
+  box-shadow: 0 30px 60px -20px hsl(0 0% 0% / 0.55);
+}
+
+.detailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detailTitle {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--foreground);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0.5rem;
+  color: var(--foreground-secondary);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.close:hover {
+  background: var(--accent-3);
+  color: var(--foreground);
+}
+
+.detailBody {
+  display: grid;
+  place-items: center;
+  min-height: 190px;
+}
+
+.detailDesc {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--foreground-secondary);
+  text-wrap: pretty;
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+}

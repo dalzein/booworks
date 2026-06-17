@@ -1,0 +1,71 @@
+.area {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  background: radial-gradient(
+    120% 90% at 50% 110%,
+    color-mix(in srgb, var(--purple) 14%, transparent),
+    transparent 60%
+  );
+}
+
+.band {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bandLine {
+  stroke: var(--purple);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.target {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.proj {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  box-shadow: 0 0 10px -2px var(--purple);
+  pointer-events: none;
+}
+
+.dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--foreground-secondary);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.score {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+  pointer-events: none;
+}

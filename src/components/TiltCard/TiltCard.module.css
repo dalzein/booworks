@@ -1,0 +1,93 @@
+.perspective {
+  perspective: 800px;
+}
+
+.card {
+  position: relative;
+  width: 200px;
+  height: 130px;
+  border-radius: 1rem;
+  transform-style: preserve-3d;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--accent-2), var(--accent-4));
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 40px -20px hsl(0 0% 0% / 0.45);
+  will-change: transform;
+}
+
+.foil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: linear-gradient(
+      115deg,
+      transparent 0%,
+      hsl(320 100% 60% / 0.55) 30%,
+      hsl(225 100% 65% / 0.55) 50%,
+      hsl(160 100% 55% / 0.55) 70%,
+      transparent 100%
+    ),
+    repeating-linear-gradient(
+      82deg,
+      hsl(0 100% 65% / 0.25) 0%,
+      hsl(50 100% 65% / 0.25) 4%,
+      hsl(130 100% 60% / 0.25) 8%,
+      hsl(200 100% 65% / 0.25) 12%,
+      hsl(280 100% 70% / 0.25) 16%
+    );
+  background-size: 200% 200%, 220% 220%;
+  mix-blend-mode: color-dodge;
+}
+
+.sparkle {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: radial-gradient(
+    hsl(0 0% 100% / 0.9) 0.5px,
+    transparent 1.5px
+  );
+  background-size: 7px 7px;
+  mix-blend-mode: color-dodge;
+}
+
+.content {
+  position: absolute;
+  inset: 0;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  transform: translateZ(40px);
+}
+
+.kicker {
+  font-size: 0.7rem;
+  letter-spacing: 0;
+}
+
+.kickerMark {
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.kickerSuffix {
+  font-weight: 400;
+  color: var(--foreground-secondary);
+}
+
+.title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+}

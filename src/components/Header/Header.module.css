@@ -1,0 +1,35 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--content-width);
+  padding: 0.5rem 0;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.logo h1 {
+  display: flex;
+  align-items: baseline;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+
+.mark {
+  font-weight: 700;
+}
+
+.suffix {
+  font-weight: 400;
+  color: var(--foreground-secondary);
+}
+
+.ghostIcon {
+  height: 2rem;
+  flex: 1 0 0;
+}

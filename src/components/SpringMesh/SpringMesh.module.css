@@ -1,0 +1,22 @@
+.mesh {
+  display: block;
+  width: 100%;
+  height: 170px;
+  cursor: grab;
+  touch-action: none;
+  overflow: visible;
+}
+
+.mesh:active {
+  cursor: grabbing;
+}
+
+.link {
+  stroke: var(--purple);
+  stroke-width: 1.5;
+  stroke-opacity: 0.4;
+}
+
+.node {
+  fill: var(--purple);
+}

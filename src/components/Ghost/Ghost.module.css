@@ -1,0 +1,21 @@
+.ghost {
+  width: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Let the cursor pass straight through — the ghost never blocks clicks. */
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px hsl(0 0% 0% / 0.18));
+}
+
+.body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center bottom;
+  will-change: transform;
+}

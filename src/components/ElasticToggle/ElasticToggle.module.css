@@ -1,0 +1,43 @@
+.track {
+  position: relative;
+  width: 72px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--accent-4);
+  transition: background 0.3s ease;
+}
+
+.track[data-on="true"] {
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* The goo filter lives on this layer so the thumb and its trailing blob fuse
+   into one liquid shape while they're apart. */
+.layer {
+  position: absolute;
+  inset: 4px;
+}
+
+.thumb,
+.trail {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  /* Contrasts in both themes whether the track is grey (off) or purple (on). */
+  background: var(--foreground);
+  will-change: transform;
+}
+
+.thumb {
+  cursor: grab;
+  touch-action: none;
+}

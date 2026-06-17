@@ -1,0 +1,25 @@
+.wrap {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  min-height: 130px;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.target {
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  /* filter (url to a per-instance id) is applied inline in the component */
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* nudge so the displaced edges never clip against the cell */
+  padding: 0.4rem 0.6rem;
+}

@@ -1,0 +1,102 @@
+/* Anchored to the ghost's centre (the ghost box is 2rem wide). */
+.anchor {
+  position: absolute;
+  left: 1rem; /* horizontal centre of the 2rem ghost */
+  width: max-content;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.anchor[data-vertical="above"] {
+  bottom: calc(100% + 0.7rem);
+}
+.anchor[data-vertical="below"] {
+  top: calc(100% + 0.7rem);
+}
+
+/* Shift the bubble horizontally so its tail stays over the ghost while the
+   body grows toward whichever side has room. */
+.anchor[data-align="center"] {
+  transform: translateX(-50%);
+}
+.anchor[data-align="left"] {
+  transform: translateX(-1rem);
+}
+.anchor[data-align="right"] {
+  transform: translateX(calc(-100% + 1rem));
+}
+
+.bubble {
+  position: relative;
+  max-width: 15rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.9rem;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: 0 10px 30px -10px hsl(0 0% 0% / 0.45),
+    0 2px 6px -2px hsl(0 0% 0% / 0.3);
+  will-change: transform, filter, opacity;
+}
+
+/* Pop from the tail so the bubble feels "spoken" from the ghost. */
+.bubble[data-vertical="above"] {
+  transform-origin: bottom center;
+}
+.bubble[data-vertical="below"] {
+  transform-origin: top center;
+}
+.bubble[data-vertical="above"][data-align="left"] {
+  transform-origin: bottom left;
+}
+.bubble[data-vertical="above"][data-align="right"] {
+  transform-origin: bottom right;
+}
+.bubble[data-vertical="below"][data-align="left"] {
+  transform-origin: top left;
+}
+.bubble[data-vertical="below"][data-align="right"] {
+  transform-origin: top right;
+}
+
+.text {
+  display: block;
+}
+
+.word {
+  display: inline-block;
+  white-space: pre;
+  will-change: transform, filter, opacity;
+}
+
+/* A rotated square reads as a speech tail and inherits the bubble colour. */
+.tail {
+  position: absolute;
+  width: 0.6rem;
+  height: 0.6rem;
+  background: var(--foreground);
+  border-radius: 0 0 2px 0;
+}
+
+.bubble[data-vertical="above"] .tail {
+  bottom: -0.22rem;
+  rotate: 45deg;
+}
+.bubble[data-vertical="below"] .tail {
+  top: -0.22rem;
+  rotate: 225deg;
+}
+.bubble[data-align="center"] .tail {
+  left: 50%;
+  margin-left: -0.3rem;
+}
+.bubble[data-align="left"] .tail {
+  left: 0.7rem;
+}
+.bubble[data-align="right"] .tail {
+  right: 0.7rem;
+}
