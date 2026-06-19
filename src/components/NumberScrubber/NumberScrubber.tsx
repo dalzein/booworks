@@ -13,7 +13,7 @@ export default function NumberScrubber() {
   return (
     <div className={styles.wrap}>
       <span className={styles.value}>
-        <NumberTicker number={value} roll="odometer" />
+        <NumberTicker number={value} />
       </span>
 
       {/* Rubber-bands back to centre so you can scrub indefinitely; the drag

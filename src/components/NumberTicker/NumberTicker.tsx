@@ -9,28 +9,17 @@ import {
 import { useEffect, useMemo, useRef } from "react";
 import styles from "./NumberTicker.module.css";
 
+const DURATION = 1;
+
 const ease = cubicBezier(0.33, 1, 0.68, 1);
 
-export type RollMode = "shortest" | "odometer";
+// easeOutBack — the digit roll overshoots its target then settles; raise the
+// second control value for a bigger overshoot.
+const overshoot = cubicBezier(0.34, 1.3, 0.64, 1);
 
-/**
- * Shortest-path column: each 0-9 strip slides the minimum distance to its
- * target digit. Lower digits can move opposite to the value (8 -> 0 goes down).
- */
-function ShortestColumn({ digit }: { digit: number }) {
-  return (
-    <motion.div
-      className={styles.numberColumn}
-      initial={{ y: "0%" }}
-      animate={{ y: `-${digit * 10}%` }}
-      transition={{ duration: 1, ease }}
-    >
-      {Array.from({ length: 10 }, (_, i) => (
-        <span key={i}>{i}</span>
-      ))}
-    </motion.div>
-  );
-}
+const HIDDEN = { opacity: 0, x: -20, filter: "blur(4px)" };
+const SHOWN = { opacity: 1, x: 0, filter: "blur(0px)" };
+const CHAR_TRANSITION = { duration: DURATION, ease };
 
 const COPIES = 3;
 const CELLS = 10 * COPIES;
@@ -44,11 +33,15 @@ const MIDDLE = 10; // start index of the centre copy
 function OdometerColumn({
   digit,
   direction,
+  animateOnMount,
 }: {
   digit: number;
   direction: number;
+  animateOnMount: boolean;
 }) {
-  const pos = useMotionValue(MIDDLE + digit);
+  // Start the strip on 0 when an intro roll is wanted; the mount effect then
+  // rolls forward (direction 0 -> forward) up to the real digit on its own.
+  const pos = useMotionValue(MIDDLE + (animateOnMount ? 0 : digit));
   const y = useTransform(pos, (p) => `-${(p / CELLS) * 100}%`);
 
   useEffect(() => {
@@ -76,9 +69,8 @@ function OdometerColumn({
 
     const target = direction < 0 ? base - steps : base + steps;
     const controls = animate(pos, target, {
-      // Match the shortest-path column's timing/feel exactly.
-      duration: 1,
-      ease,
+      duration: DURATION,
+      ease: overshoot,
       onComplete: () => {
         // Land exactly on the centre-copy cell for this digit.
         const settled = ((Math.round(pos.get()) % 10) + 10) % 10;
@@ -100,11 +92,12 @@ function OdometerColumn({
 export default function NumberTicker({
   number = 1234,
   format = "number",
-  roll = "shortest",
+  animateOnMount = false,
 }: {
   number?: number;
   format?: "number" | "currency";
-  roll?: RollMode;
+  /** Roll the digits up from zero on first mount instead of appearing in place. */
+  animateOnMount?: boolean;
 }) {
   const previous = useRef(number);
   const direction =
@@ -113,47 +106,52 @@ export default function NumberTicker({
     previous.current = number;
   }, [number]);
 
-  const array = useMemo(() => {
+  const { formatted, array } = useMemo(() => {
     const formatter =
       format === "currency"
         ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })
         : new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
-    return formatter.format(number).split("");
+    const formatted = formatter.format(number);
+    return { formatted, array: formatted.split("") };
   }, [number, format]);
 
   return (
-    <div className={styles.numberTicker}>
+    // role="img" + aria-label exposes the value as a single readable graphic;
+    // without it a screen reader would announce every "0123456789" strip.
+    <div className={styles.numberTicker} role="img" aria-label={formatted}>
       <AnimatePresence mode="popLayout" initial={false}>
         {array.map((item, index) => {
           const rightToLeftIndex = array.length - 1 - index;
 
+          // Key separators right-to-left too, so they stay put (rather than
+          // remounting) as the number gains or loses a grouping comma.
           const nonDigitKey =
-            item === "$" ? "currency-symbol" : `char-left-${index}`;
+            item === "$" ? "currency-symbol" : `sep-${rightToLeftIndex}`;
 
           return item.match(/[0-9]/) ? (
             <motion.div
               key={`digit-${rightToLeftIndex}`}
               className={styles.numberWrapper}
-              initial={{ opacity: 0, x: -20, filter: "blur(4px)" }}
-              animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, x: -20, filter: "blur(4px)" }}
-              transition={{ duration: 1, ease }}
+              initial={HIDDEN}
+              animate={SHOWN}
+              exit={HIDDEN}
+              transition={CHAR_TRANSITION}
               layout
             >
-              {roll === "odometer" ? (
-                <OdometerColumn digit={Number(item)} direction={direction} />
-              ) : (
-                <ShortestColumn digit={Number(item)} />
-              )}
+              <OdometerColumn
+                digit={Number(item)}
+                direction={direction}
+                animateOnMount={animateOnMount}
+              />
             </motion.div>
           ) : (
             <motion.span
               key={nonDigitKey}
-              initial={{ opacity: 0, x: -20, filter: "blur(4px)" }}
-              animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, x: -20, filter: "blur(4px)" }}
-              transition={{ duration: 1, ease }}
+              initial={HIDDEN}
+              animate={SHOWN}
+              exit={HIDDEN}
+              transition={CHAR_TRANSITION}
               layout
             >
               {item}
