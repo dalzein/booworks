@@ -31,7 +31,7 @@
   border-radius: 50%;
 }
 
-/* Both blobs share one colour so the metaball bridge fuses seamlessly —
+/* Both blobs share one colour so the metaball bridge fuses seamlessly -
    different colours leave a hard seam where they meet. */
 .center {
   width: 64px;

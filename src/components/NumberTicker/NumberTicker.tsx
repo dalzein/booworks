@@ -13,7 +13,7 @@ const DURATION = 1;
 
 const ease = cubicBezier(0.33, 1, 0.68, 1);
 
-// easeOutBack — the digit roll overshoots its target then settles; raise the
+// easeOutBack - the digit roll overshoots its target then settles; raise the
 // second control value for a bigger overshoot.
 const overshoot = cubicBezier(0.34, 1.3, 0.64, 1);
 
@@ -46,7 +46,7 @@ function OdometerColumn({
 
   useEffect(() => {
     // Normalise into the centre copy first. Shifting by whole copies (10
-    // cells) is invisible — the strip repeats — and keeps a single move
+    // cells) is invisible - the strip repeats - and keeps a single move
     // within bounds even when ticks interrupt each other mid-spin.
     let current = pos.get();
     while (current >= MIDDLE + 10) current -= 10;

@@ -17,7 +17,7 @@ const LINES = [
 ];
 
 // Ghost has to get this close (px) before it pipes up, then has to wander
-// back out past the exit ring before it can speak again — so one line per
+// back out past the exit ring before it can speak again - so one line per
 // approach, not a stream.
 const ENTER_RADIUS = 130;
 const EXIT_RADIUS = 200;

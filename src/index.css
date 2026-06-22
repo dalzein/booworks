@@ -62,7 +62,7 @@ body {
   /* Centre horizontally, but start at the top instead of centring vertically. */
   place-content: start center;
   min-height: 100dvh;
-  /* This is an interactive canvas, not a content site — stop drags/clicks
+  /* This is an interactive canvas, not a content site - stop drags/clicks
      from selecting text or flashing the tap highlight. Re-enabled below for
      anything genuinely meant to be selected. */
   user-select: none;
@@ -96,7 +96,7 @@ textarea,
 
 /* The tile and the detail have different content/layout, so the default
    cross-fade ghosts (you see the button twice). Instead, hide the old
-   snapshot and fade the new one in while the box morphs — a clean scale. */
+   snapshot and fade the new one in while the box morphs - a clean scale. */
 ::view-transition-old(lab-expand) {
   animation: none;
   opacity: 0;

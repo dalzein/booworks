@@ -34,7 +34,7 @@
   user-select: none;
 }
 
-/* A tiny grip glyph instead of edge-crowding text — signals "draggable"
+/* A tiny grip glyph instead of edge-crowding text - signals "draggable"
    without anything sitting near the rounded corners. */
 .grip {
   display: flex;

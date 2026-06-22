@@ -1,0 +1,340 @@
+.stage {
+  position: relative;
+  width: 100%;
+  height: 9rem;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: crosshair;
+  background: radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, var(--purple) 12%, transparent),
+      transparent 72%
+    ),
+    var(--accent-2);
+  border: 1px solid var(--border);
+  /* Keep each instance's blip anchors private, so an expanded copy in the
+     detail modal can't steal the grid tile's reticle (or vice versa). */
+  anchor-scope: all;
+}
+
+/* Concentric radar rings + a faint crosshair, painted behind everything. */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0 17px,
+      color-mix(in srgb, var(--purple) 16%, transparent) 17px 18px
+    ),
+    linear-gradient(color-mix(in srgb, var(--purple) 12%, transparent), color-mix(in srgb, var(--purple) 12%, transparent))
+      50% 0 / 1px 100% no-repeat,
+    linear-gradient(color-mix(in srgb, var(--purple) 12%, transparent), color-mix(in srgb, var(--purple) 12%, transparent))
+      0 50% / 100% 1px no-repeat;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Rotating radar sweep. The bright beam sits at the leading edge with the
+   phosphor trail fading behind it (the 300deg->360deg ramp), so it reads
+   correctly against the clockwise spin. Oversized + centred so the square
+   never shows corners as it spins; the scope's overflow clips it. */
+.sweep {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transform-origin: center;
+  background: conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--purple) 32%, transparent) 0deg,
+    transparent 3deg,
+    transparent 300deg,
+    color-mix(in srgb, var(--purple) 32%, transparent) 360deg
+  );
+  opacity: 0.45;
+  pointer-events: none;
+  animation: sweep 4.5s linear infinite;
+}
+
+@keyframes sweep {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* HUD kill-count readout. */
+.score {
+  position: absolute;
+  top: 7px;
+  left: 9px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--purple) 55%, var(--foreground));
+  font-feature-settings: "tnum";
+  pointer-events: none;
+}
+
+.scoreMark {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+
+.contact {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 35%,
+    color-mix(in srgb, var(--purple) 65%, white),
+    var(--purple)
+  );
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--purple) 40%, transparent);
+  opacity: 0.5;
+  cursor: crosshair;
+  transition: opacity 0.18s ease, box-shadow 0.3s ease;
+  animation: blip 2.6s ease-in-out infinite;
+}
+
+.contact[data-active="true"] {
+  opacity: 1;
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--pink) 55%, transparent);
+  animation: none;
+}
+
+/* Detonated - fades out in place (no transform, so the burst's anchor box
+   stays put) until it respawns elsewhere. */
+.contact[data-popping="true"] {
+  opacity: 0;
+  animation: none;
+}
+
+.contact:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+}
+
+@keyframes blip {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* Each blip is a unique anchor (the buttons are the only elements of their
+   type, so nth-of-type lines up 1:1 with the contact index). */
+.contact:nth-of-type(1) { anchor-name: --lock-1; }
+.contact:nth-of-type(2) { anchor-name: --lock-2; }
+.contact:nth-of-type(3) { anchor-name: --lock-3; }
+.contact:nth-of-type(4) { anchor-name: --lock-4; }
+.contact:nth-of-type(5) { anchor-name: --lock-5; }
+
+/* The reticle frames whatever blip is active - top/left/size all come from the
+   anchor, so it glides AND resizes between targets with a plain transition.
+   React adds a spring scale-punch on top via the `scale` transform. */
+.reticle {
+  position: absolute;
+  position-anchor: --lock-1;
+  top: anchor(top);
+  left: anchor(left);
+  width: anchor-size(width);
+  height: anchor-size(height);
+  transform-origin: center;
+  pointer-events: none;
+  will-change: transform;
+  transition: top 0.42s cubic-bezier(0.34, 1.6, 0.4, 1),
+    left 0.42s cubic-bezier(0.34, 1.6, 0.4, 1),
+    width 0.42s cubic-bezier(0.34, 1.6, 0.4, 1),
+    height 0.42s cubic-bezier(0.34, 1.6, 0.4, 1);
+}
+
+.corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--purple);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--purple) 70%, transparent));
+}
+
+.tl {
+  top: -5px;
+  left: -5px;
+  border-right: none;
+  border-bottom: none;
+  border-top-left-radius: 3px;
+}
+.tr {
+  top: -5px;
+  right: -5px;
+  border-left: none;
+  border-bottom: none;
+  border-top-right-radius: 3px;
+}
+.bl {
+  bottom: -5px;
+  left: -5px;
+  border-right: none;
+  border-top: none;
+  border-bottom-left-radius: 3px;
+}
+.br {
+  bottom: -5px;
+  right: -5px;
+  border-left: none;
+  border-top: none;
+  border-bottom-right-radius: 3px;
+}
+
+.cross {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow: 0 0 6px var(--pink);
+}
+
+/* A one-shot "lock acquired" ring; keyed re-mount replays it on each lock. */
+.ping {
+  position: absolute;
+  position-anchor: --lock-1;
+  top: anchor(top);
+  left: anchor(left);
+  width: anchor-size(width);
+  height: anchor-size(height);
+  border: 2px solid var(--pink);
+  border-radius: 8px;
+  transform-origin: center;
+  pointer-events: none;
+  animation: ping 0.6s ease-out forwards;
+}
+
+@keyframes ping {
+  from {
+    opacity: 0.8;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.9;
+  }
+}
+
+/* Detonation burst, anchored to the blip that was just hit. */
+.burst {
+  position: absolute;
+  position-anchor: --lock-1;
+  top: anchor(top);
+  left: anchor(left);
+  width: anchor-size(width);
+  height: anchor-size(height);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.burstRing {
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--pink);
+  border-radius: 50%;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--pink) 80%, transparent);
+  transform-origin: center;
+  animation: burstRing 0.45s ease-out forwards;
+}
+
+@keyframes burstRing {
+  from {
+    opacity: 0.9;
+    scale: 0.55;
+  }
+  to {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+
+.shard {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px;
+  border-radius: 2px;
+  background: var(--pink);
+  box-shadow: 0 0 6px var(--pink);
+  animation: shard 0.45s ease-out forwards;
+}
+
+@keyframes shard {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(2px);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(24px);
+  }
+}
+
+/* Point the reticle + ping + burst at their active / hit blip. Hover and
+   auto-scan just set the one data-active attribute. */
+.stage[data-active="0"] .reticle,
+.stage[data-active="0"] .ping { position-anchor: --lock-1; }
+.stage[data-active="1"] .reticle,
+.stage[data-active="1"] .ping { position-anchor: --lock-2; }
+.stage[data-active="2"] .reticle,
+.stage[data-active="2"] .ping { position-anchor: --lock-3; }
+.stage[data-active="3"] .reticle,
+.stage[data-active="3"] .ping { position-anchor: --lock-4; }
+.stage[data-active="4"] .reticle,
+.stage[data-active="4"] .ping { position-anchor: --lock-5; }
+
+.stage[data-pop="0"] .burst { position-anchor: --lock-1; }
+.stage[data-pop="1"] .burst { position-anchor: --lock-2; }
+.stage[data-pop="2"] .burst { position-anchor: --lock-3; }
+.stage[data-pop="3"] .burst { position-anchor: --lock-4; }
+.stage[data-pop="4"] .burst { position-anchor: --lock-5; }
+
+/* Without anchor positioning, drop the floating overlays and let the active
+   blip carry its own bracket-style ring. */
+@supports not (anchor-name: --a) {
+  .reticle,
+  .ping,
+  .burst {
+    display: none;
+  }
+  .contact[data-active="true"] {
+    box-shadow: 0 0 0 2px var(--purple),
+      0 0 12px color-mix(in srgb, var(--pink) 55%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep,
+  .contact,
+  .ping,
+  .burstRing,
+  .shard {
+    animation: none;
+  }
+  .reticle {
+    transition: none;
+  }
+}

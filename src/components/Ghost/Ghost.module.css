@@ -7,7 +7,7 @@
   position: fixed;
   top: 0;
   left: 0;
-  /* Let the cursor pass straight through — the ghost never blocks clicks. */
+  /* Let the cursor pass straight through - the ghost never blocks clicks. */
   pointer-events: none;
   filter: drop-shadow(0 6px 10px hsl(0 0% 0% / 0.18));
 }

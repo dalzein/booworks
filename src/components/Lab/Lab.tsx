@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { AnimatePresence, cubicBezier, motion } from "motion/react";
+import { cubicBezier, motion } from "motion/react";
 import { useGhost } from "../Ghost/ghostContext";
 import ScrambleText, { type ScrambleHandle } from "../ScrambleText/ScrambleText";
-import SegmentedControl from "../SegmentedControl/SegmentedControl";
 import MagneticButton from "../MagneticButton/MagneticButton";
 import ElasticToggle from "../ElasticToggle/ElasticToggle";
 import SpringDraggable from "../SpringDraggable/SpringDraggable";
@@ -14,6 +13,7 @@ import DotField from "../DotField/DotField";
 import NumberScrubber from "../NumberScrubber/NumberScrubber";
 import SpringMesh from "../SpringMesh/SpringMesh";
 import ElasticSlingshot from "../ElasticSlingshot/ElasticSlingshot";
+import TargetLock from "../TargetLock/TargetLock";
 import styles from "./Lab.module.css";
 
 const ease = cubicBezier(0.22, 1, 0.36, 1);
@@ -29,7 +29,7 @@ const LINES: Record<string, string[]> = {
   scrubber: ["Tick tick tick.", "Numbers go brrr.", "Roll 'em!", "Up and down.", "Spin the dials.", "Counting...", "Higher! Lower!"],
   mesh: ["Boing!", "Stretchy!", "Twang!", "Pull it!", "Trampoline time.", "Wobble net.", "Springy!"],
   slingshot: ["Take aim...", "Steady...", "Pull baaack.", "Let it rip!", "Ready, aim...", "Get 'em!", "Fire when ready."],
-  filter: ["Sorting the toys.", "Good choice.", "Ooh, this lot.", "Filtering!", "Nice picks.", "Let's see these."],
+  targetlock: ["Lock on!", "Target acquired.", "Tracking...", "Contact!", "In my sights.", "Scanning...", "Reticle engaged."],
 };
 
 /** Run a state change as a View Transition when the browser supports it. */
@@ -118,7 +118,6 @@ function Cell({
 
 export default function Lab() {
   const { say } = useGhost();
-  const [filter, setFilter] = useState("All");
   const [active, setActive] = useState<string | null>(null);
   const [expanding, setExpanding] = useState<string | null>(null);
 
@@ -148,91 +147,74 @@ export default function Lab() {
       {
         id: "magnetic",
         label: "MAGNETIC",
-        category: "Pointer",
-        desc: "A button with a gravitational field — it leans toward your cursor before you reach it, the label drifting further for depth.",
+        desc: "A button with a gravitational field - it leans toward your cursor before you reach it, the label drifting further for depth.",
         node: <MagneticButton>Press me</MagneticButton>,
       },
       {
         id: "toggle",
         label: "ELASTIC TOGGLE",
-        category: "Inputs",
         desc: "A switch whose thumb goes liquid mid-slide, stretching with its own velocity before it settles.",
         node: <ElasticToggle />,
       },
       {
         id: "drag",
         label: "SPRING DRAG",
-        category: "Physics",
         desc: "Fling it across a near-frictionless box. It ricochets off every wall, squashing with a soft jelly wobble and a shock-ring on each hit, slowly bleeding speed until it coasts to rest.",
         node: <SpringDraggable />,
       },
       {
         id: "tilt",
         label: "HOLO CARD",
-        category: "Pointer",
-        desc: "A holographic foil card — a rainbow sheen and glitter that track the light as you tilt it in 3D.",
+        desc: "A holographic foil card - a rainbow sheen and glitter that track the light as you tilt it in 3D.",
         node: <TiltCard />,
       },
       {
         id: "gooey",
         label: "GOOEY MERGE",
-        category: "Physics",
-        desc: "Metaballs via an SVG goo filter — drag one blob into the other and they fuse with a liquid bridge.",
+        desc: "Metaballs via an SVG goo filter - drag one blob into the other and they fuse with a liquid bridge.",
         node: <GooeyBlobs />,
       },
       {
         id: "liquid",
         label: "LIQUID TEXT",
-        category: "Pointer",
-        desc: "Text pushed through animated SVG turbulence — crisp at rest, rippling like water when you point at it.",
+        desc: "Text pushed through animated SVG turbulence - crisp at rest, rippling like water when you point at it.",
         node: <LiquidDistort />,
       },
       {
         id: "dotfield",
         label: "FORCE FIELD",
-        category: "Generative",
         desc: "A field of dots that flee and swell around your cursor, easing back to rest in its wake.",
         node: <DotField />,
       },
       {
         id: "scrubber",
         label: "ODOMETER",
-        category: "Inputs",
-        desc: "Drag left or right to scrub the counter — the digits roll like a trip meter, up and down.",
+        desc: "Drag left or right to scrub the counter - the digits roll like a trip meter, up and down.",
         node: <NumberScrubber />,
       },
       {
         id: "mesh",
         label: "SPRING MESH",
-        category: "Physics",
-        desc: "Grab any node and pull — the whole elastic net stretches, ripples, and wobbles back to rest.",
+        desc: "Grab any node and pull - the whole elastic net stretches, ripples, and wobbles back to rest.",
         node: <SpringMesh />,
       },
       {
         id: "slingshot",
         label: "SLINGSHOT",
-        category: "Physics",
-        desc: "Pull back the pouch and release to fire a projectile on an arc — pop the ghosts drifting past for points.",
+        desc: "Pull back the pouch and release to fire a projectile on an arc - pop the ghosts drifting past for points.",
         node: <ElasticSlingshot />,
+      },
+      {
+        id: "targetlock",
+        label: "TARGET LOCK",
+        desc: "A HUD reticle on a radar scope - its corner brackets snap and resize to frame each blip as it auto-scans. Hover to take the lock, then click to fire: the target detonates, your kill-count climbs, and it respawns while the reticle springs to the next. The bracket never measures anything in JS - its position and size come straight from CSS anchor positioning.",
+        node: <TargetLock />,
       },
     ],
     []
   );
 
-  const categories = useMemo(
-    () => ["All", ...Array.from(new Set(items.map((item) => item.category)))],
-    [items]
-  );
-
-  const visible = items.filter(
-    (item) => filter === "All" || item.category === filter
-  );
   const activeItem = items.find((item) => item.id === active) ?? null;
-
-  const handleFilter = (next: string) => {
-    setFilter(next);
-    chatter("filter");
-  };
 
   const open = (id: string) => {
     // Commit the shared name onto the tile first, so the *old* snapshot has it.
@@ -261,26 +243,19 @@ export default function Lab() {
 
   return (
     <section className={styles.lab}>
-      <SegmentedControl
-        options={categories}
-        value={filter}
-        onChange={handleFilter}
-      />
       <motion.div className={styles.grid} layout>
-        <AnimatePresence mode="popLayout">
-          {visible.map((item) => (
-            <Cell
-              key={item.id}
-              id={item.id}
-              label={item.label}
-              isExpanding={expanding === item.id && active === null}
-              onExpand={open}
-              onChatter={chatter}
-            >
-              {item.node}
-            </Cell>
-          ))}
-        </AnimatePresence>
+        {items.map((item) => (
+          <Cell
+            key={item.id}
+            id={item.id}
+            label={item.label}
+            isExpanding={expanding === item.id && active === null}
+            onExpand={open}
+            onChatter={chatter}
+          >
+            {item.node}
+          </Cell>
+        ))}
       </motion.div>
 
       {activeItem && (
